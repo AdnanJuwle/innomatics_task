@@ -13,10 +13,7 @@ def load_restaurants_from_sql(filepath):
     print(f"Loading restaurants from {filepath}...")
     with open(filepath, 'r') as f:
         content = f.read()
-    
-    # Regex to extract values from INSERT statements
-    # Pattern looks for: (id, 'name', 'cuisine', rating)
-    # Adjust regex based on file content: INSERT INTO restaurants VALUES (1, 'Restaurant_1', 'Chinese', 4.8);
+
     pattern = r"\((?P<id>\d+),\s*'(?P<name>[^']+)',\s*'(?P<cuisine>[^']+)',\s*(?P<rating>[\d\.]+)\);"
     
     matches = re.findall(pattern, content)
@@ -38,7 +35,7 @@ def main():
     restaurants_path = 'restaurants.sql'
     output_path = 'final_food_delivery_dataset.csv'
 
-    # 1. Load Data
+    # loading data
     orders_df = load_orders(orders_path)
     users_df = load_users(users_path)
     restaurants_df = load_restaurants_from_sql(restaurants_path)
@@ -47,22 +44,13 @@ def main():
     print(f"Users loaded: {users_df.shape}")
     print(f"Restaurants loaded: {restaurants_df.shape}")
 
-    # 2. Merge Data
-    # Join orders.user_id -> users.user_id
+    # merging data
     print("Merging orders and users...")
     merged_df = pd.merge(orders_df, users_df, on='user_id', how='left')
-    
-    # Join orders.restaurant_id -> restaurants.restaurant_id
     print("Merging with restaurants...")
-    # Note: orders.csv already has 'restaurant_name', but we should prioritize or rename if needed.
-    # The requirement says "Order details, User information, Restaurant information".
-    # Checking if restaurant_name exists in orders and matches or if we should use the one from SQL.
-    # Usually master data (SQL) is the source of truth for restaurant details.
-    # Let's see if there are colliding columns.
-    
     merged_df = pd.merge(merged_df, restaurants_df, on='restaurant_id', how='left', suffixes=('', '_master'))
     
-    # 3. Save Final Dataset
+    # saving final dataset
     print(f"Saving final dataset to {output_path}...")
     merged_df.to_csv(output_path, index=False)
     print("Done!")

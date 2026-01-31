@@ -5,7 +5,7 @@ def analyze_food_delivery_data():
     Analyzes the food delivery dataset to answer all analytical and numerical questions.
     """
     
-    # Load the dataset
+    # loading dataset
     print("Loading dataset...")
     try:
         df = pd.read_csv('final_food_delivery_dataset.csv')
@@ -13,7 +13,7 @@ def analyze_food_delivery_data():
         print("Error: 'final_food_delivery_dataset.csv' not found. Please run merge_data.py first.")
         return
 
-    # Data Cleaning & Type Conversion
+    # data cleaning
     df['order_date'] = pd.to_datetime(df['order_date'], format='%d-%m-%Y')
     
     print("\n" + "="*50)
@@ -65,7 +65,7 @@ def analyze_food_delivery_data():
         count=('order_id', 'count')
     )
     niche_restaurants = rest_stats[rest_stats['count'] < 20]
-    # We look for highest AOV among these
+    # highest AOV
     if not niche_restaurants.empty:
         top_niche_restaurant = niche_restaurants['avg_amount'].idxmax()
         print(f"8. Highest AOV restaurant (<20 orders): {top_niche_restaurant}")
@@ -108,7 +108,6 @@ def analyze_food_delivery_data():
     print(f"5. Orders for restaurants with rating >= 4.5: {high_rated_orders}")
     
     # Num 6
-    # Top revenue city for Gold members was found in Part 1 Q1 (Chennai)
     top_gold_rev_city = gold_revenue_by_city.idxmax()
     top_city_gold_orders = len(df[(df['membership'] == 'Gold') & (df['city'] == top_gold_rev_city)])
     print(f"6. Orders in top Gold revenue city ({top_gold_rev_city}): {top_city_gold_orders}")
